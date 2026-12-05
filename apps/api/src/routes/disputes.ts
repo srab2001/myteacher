@@ -266,14 +266,9 @@ router.get('/disputes/:caseId', requireAuth, async (req: Request, res: Response,
             endDate: true,
           },
         },
- main
-        assignedTo: { select: { id: true, displayName: true, email: true } },
-        createdBy: { select: { id: true, displayName: true } },
-
         owner: { select: { id: true, displayName: true, email: true } },
         performedBy: { select: { id: true, displayName: true } },
         resolvedBy: { select: { id: true, displayName: true } },
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
         events: {
           orderBy: { eventDate: 'desc' },
           include: {
@@ -373,13 +368,8 @@ router.patch('/disputes/:caseId', requireAuth, async (req: Request, res: Respons
               planType: { select: { code: true, name: true } },
             },
           },
- main
-          assignedTo: { select: { id: true, displayName: true, email: true } },
-          createdBy: { select: { id: true, displayName: true } },
-
           owner: { select: { id: true, displayName: true, email: true } },
           performedBy: { select: { id: true, displayName: true } },
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
         },
       });
 
@@ -540,13 +530,8 @@ router.post('/disputes/:caseId/attachments', requireAuth, async (req: Request, r
         data: {
           disputeCaseId: caseId,
           fileName: validatedData.fileName,
- main
-          fileUrl: validatedData.fileUrl,
-          fileType: validatedData.mimeType,
-
           filePath: validatedData.filePath,
           fileType: validatedData.fileType,
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
           fileSize: validatedData.fileSize,
           description: validatedData.description,
           uploadedByUserId: req.user!.id,

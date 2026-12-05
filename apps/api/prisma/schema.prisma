@@ -194,16 +194,6 @@ model AppUser {
   eligibilityDeterminationsCreatedBy EligibilityDetermination[] @relation("EligibilityDeterminationCreatedBy")
   evaluationCaseTimelineEvents EvaluationCaseTimelineEvent[] @relation("EvaluationCaseTimelinePerformedBy")
 
-  // Compliance relations
-  complianceTasksAssignedTo  ComplianceTask[] @relation("ComplianceTaskAssignedTo")
-  complianceTasksCreatedBy   ComplianceTask[] @relation("ComplianceTaskCreatedBy")
-  inAppAlerts                InAppAlert[]     @relation("InAppAlertRecipient")
-  disputeCasesCreatedBy      DisputeCase[]    @relation("DisputeCaseCreatedBy")
-  disputeEventsCreatedBy     DisputeEvent[]   @relation("DisputeEventCreatedBy")
-  auditLogs                  AuditLog[]       @relation("AuditLogActor")
-  scheduledServicePlansCreatedBy  ScheduledServicePlan[] @relation("ScheduledServicePlanCreatedBy")
-  scheduledServicePlansUpdatedBy  ScheduledServicePlan[] @relation("ScheduledServicePlanUpdatedBy")
-
   // Plan versioning, decisions, and signatures
   planVersionsFinalizedBy  PlanVersion[] @relation("PlanVersionFinalizedBy")
   planVersionsDistributedBy PlanVersion[] @relation("PlanVersionDistributedBy")
@@ -285,9 +275,9 @@ model Student {
   externalId    String?             // External SIS ID if used
   firstName     String
   lastName      String
-  dateOfBirth   DateTime?
-  grade         String?
-  schoolName    String?
+  dateOfBirth   DateTime
+  grade         String
+  schoolName    String
   districtName  String?
   schoolId      String?             // Optional link to School model for rules hierarchy
   isActive      Boolean   @default(true)
@@ -311,10 +301,6 @@ model Student {
   evaluationCases EvaluationCase[]
   complianceTasks ComplianceTask[]
   disputeCases   DisputeCase[]
-
-  // Compliance relations
-  complianceTasks ComplianceTask[]
-  disputeCases    DisputeCase[]
 
   @@index([recordId])
   @@index([externalId])
@@ -459,7 +445,6 @@ model PlanInstance {
   planVersions             PlanVersion[]
   decisions                DecisionLedgerEntry[]
 
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   // Scheduled services
   scheduledServicePlan     ScheduledServicePlan?
 
@@ -467,13 +452,6 @@ model PlanInstance {
   reviewSchedules          ReviewSchedule[]
   complianceTasks          ComplianceTask[]
   disputeCases             DisputeCase[]
-
-  // Compliance relations
-  reviewSchedules          ReviewSchedule[]
-  complianceTasks          ComplianceTask[]
-  disputeCases             DisputeCase[]
-  scheduledServicePlan     ScheduledServicePlan?
- claude/debug-google-login-404-Ax7wW
 
   @@index([studentId, planTypeId])
   @@index([status])
@@ -1573,21 +1551,13 @@ model IEPIndependentAssessmentReview {
 }
 
 // ============================================
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // STATE MODEL (Admin-Managed State List)
-
-// STATE MODEL (Reference Data)
- claude/debug-google-login-404-Ax7wW
 // ============================================
 
 model State {
   id        String     @id @default(uuid())
   code      String     @unique  // e.g., "MD", "VA", "DC"
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   name      String              // e.g., "Maryland", "Virginia"
-
-  name      String     // e.g., "Maryland"
- claude/debug-google-login-404-Ax7wW
   isActive  Boolean    @default(true)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -1595,31 +1565,18 @@ model State {
   // Relations
   districts District[]
 
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
-
-  @@index([code])
- claude/debug-google-login-404-Ax7wW
   @@index([isActive])
 }
 
 // ============================================
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // DISTRICT MODEL (Admin-Managed District List)
-
-// DISTRICT MODEL (Reference Data)
- claude/debug-google-login-404-Ax7wW
 // ============================================
 
 model District {
   id        String   @id @default(uuid())
   stateId   String
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   code      String            // e.g., "HCPSS", "BCPS"
   name      String            // e.g., "Howard County Public Schools"
-
-  code      String   // e.g., "HCPSS", "MCPS"
-  name      String   // e.g., "Howard County Public School System"
- claude/debug-google-login-404-Ax7wW
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1630,10 +1587,6 @@ model District {
 
   @@unique([stateId, code])
   @@index([stateId])
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
-
-  @@index([code])
- claude/debug-google-login-404-Ax7wW
   @@index([isActive])
 }
 
@@ -1641,17 +1594,7 @@ model District {
 // SCHOOL MODEL (Admin-Managed School List)
 // ============================================
 
-enum SchoolType {
-  ELEMENTARY
-  MIDDLE
-  HIGH
-  K8
-  K12
-  OTHER
-}
-
 model School {
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   id           String    @id @default(uuid())
   stateCode    String?
   districtId   String?
@@ -1666,21 +1609,8 @@ model School {
   district     District? @relation(fields: [districtId], references: [id])
   students     Student[] @relation("SchoolStudents")
 
-  id           String      @id @default(uuid())
-  districtId   String
-  name         String
-  code         String?     // Optional school code (e.g., "HCPSS-001")
-  schoolType   SchoolType  @default(OTHER)
-  address      String?
-  isActive     Boolean     @default(true)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
- claude/debug-google-login-404-Ax7wW
-
-  // Relations
-  district     District    @relation(fields: [districtId], references: [id])
-
-  @@unique([districtId, name])
+  @@unique([stateCode, code])
+  @@index([stateCode])
   @@index([districtId])
   @@index([isActive])
 }
@@ -2514,11 +2444,7 @@ model EvaluationCaseTimelineEvent {
 }
 
 // ============================================
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // REVIEW SCHEDULE ENUMS
-
-// COMPLIANCE SCHEDULE ENUMS
- claude/debug-google-login-404-Ax7wW
 // ============================================
 
 enum ScheduleType {
@@ -2560,13 +2486,10 @@ enum AlertType {
   GENERAL
 }
 
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // ============================================
 // DISPUTE CASE ENUMS
 // ============================================
 
-
- claude/debug-google-login-404-Ax7wW
 enum DisputeCaseType {
   SECTION504_COMPLAINT
   IEP_DISPUTE
@@ -2591,54 +2514,15 @@ enum DisputeEventType {
   NOTE
 }
 
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // ============================================
 // REVIEW SCHEDULE MODEL
 // Tracks required review dates for plans
-
-enum AuditActionType {
-  PLAN_VIEWED
-  PLAN_UPDATED
-  PLAN_FINALIZED
-  PDF_EXPORTED
-  PDF_DOWNLOADED
-  SIGNATURE_ADDED
-  REVIEW_SCHEDULE_CREATED
-  CASE_VIEWED
-  CASE_EXPORTED
-  PERMISSION_DENIED
-}
-
-enum AuditEntityType {
-  PLAN
-  PLAN_VERSION
-  PLAN_EXPORT
-  STUDENT
-  GOAL
-  SERVICE
-  REVIEW_SCHEDULE
-  COMPLIANCE_TASK
-  DISPUTE_CASE
-  SIGNATURE_PACKET
-  MEETING
-}
-
-enum ScheduledServiceStatus {
-  ACTIVE
-  INACTIVE
-}
-
-// ============================================
-// REVIEW SCHEDULE MODEL
-// Tracks scheduled reviews for IEP/504/BIP plans
- claude/debug-google-login-404-Ax7wW
 // ============================================
 
 model ReviewSchedule {
   id               String               @id @default(uuid())
   planInstanceId   String
   scheduleType     ScheduleType
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   dueDate          DateTime
   leadDays         Int                  @default(30)
   status           ReviewScheduleStatus @default(OPEN)
@@ -2647,40 +2531,26 @@ model ReviewSchedule {
   completedByUserId String?
   assignedToUserId String?
   createdByUserId  String
-
-  status           ReviewScheduleStatus @default(OPEN)
-  dueDate          DateTime
-  completedDate    DateTime?
-  notes            String?              @db.Text
- claude/debug-google-login-404-Ax7wW
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
   // Relations
   planInstance     PlanInstance         @relation(fields: [planInstanceId], references: [id], onDelete: Cascade)
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   completedBy      AppUser?             @relation("ReviewScheduleCompletedBy", fields: [completedByUserId], references: [id])
   assignedTo       AppUser?             @relation("ReviewScheduleAssignedTo", fields: [assignedToUserId], references: [id])
   createdBy        AppUser              @relation("ReviewScheduleCreatedBy", fields: [createdByUserId], references: [id])
   complianceTasks  ComplianceTask[]
   alerts           InAppAlert[]
 
-  complianceTasks  ComplianceTask[]
- claude/debug-google-login-404-Ax7wW
-
   @@index([planInstanceId])
   @@index([scheduleType])
   @@index([status])
   @@index([dueDate])
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   @@index([assignedToUserId])
-
- claude/debug-google-login-404-Ax7wW
 }
 
 // ============================================
 // COMPLIANCE TASK MODEL
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // Auto-generated tasks for compliance tracking
 // ============================================
 
@@ -2720,42 +2590,6 @@ model ComplianceTask {
   @@index([reviewScheduleId])
   @@index([planInstanceId])
   @@index([studentId])
-
-// Tasks generated for compliance tracking
-// ============================================
-
-model ComplianceTask {
-  id               String               @id @default(uuid())
-  title            String
-  description      String?              @db.Text
-  taskType         ComplianceTaskType
-  status           ComplianceTaskStatus @default(OPEN)
-  dueDate          DateTime?
-  completedDate    DateTime?
-
-  // Relations
-  studentId        String?
-  planInstanceId   String?
-  reviewScheduleId String?
-  assignedToId     String?
-  createdById      String
-
-  student          Student?             @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  planInstance     PlanInstance?        @relation(fields: [planInstanceId], references: [id], onDelete: Cascade)
-  reviewSchedule   ReviewSchedule?      @relation(fields: [reviewScheduleId], references: [id], onDelete: Cascade)
-  assignedTo       AppUser?             @relation("ComplianceTaskAssignedTo", fields: [assignedToId], references: [id])
-  createdBy        AppUser              @relation("ComplianceTaskCreatedBy", fields: [createdById], references: [id])
-
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
-
-  @@index([studentId])
-  @@index([planInstanceId])
-  @@index([reviewScheduleId])
-  @@index([assignedToId])
-  @@index([status])
-  @@index([dueDate])
- claude/debug-google-login-404-Ax7wW
 }
 
 // ============================================
@@ -2764,7 +2598,6 @@ model ComplianceTask {
 // ============================================
 
 model InAppAlert {
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   id               String       @id @default(uuid())
   userId           String
   alertType        AlertType
@@ -2788,37 +2621,17 @@ model InAppAlert {
   reviewSchedule   ReviewSchedule? @relation(fields: [reviewScheduleId], references: [id], onDelete: SetNull)
   disputeCase      DisputeCase?    @relation(fields: [disputeCaseId], references: [id], onDelete: SetNull)
 
-  id                String    @id @default(uuid())
-  userId            String
-  alertType         AlertType
-  title             String
-  message           String    @db.Text
-  metadataJson      Json?     @db.JsonB
-  isRead            Boolean   @default(false)
-  readAt            DateTime?
-  relatedEntityType String?   // e.g., "plan", "student", "compliance_task"
-  relatedEntityId   String?
-  createdAt         DateTime  @default(now())
-
-  // Relations
-  user              AppUser   @relation("InAppAlertRecipient", fields: [userId], references: [id], onDelete: Cascade)
- claude/debug-google-login-404-Ax7wW
-
   @@index([userId])
   @@index([isRead])
   @@index([alertType])
   @@index([createdAt])
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   @@index([reviewScheduleId])
   @@index([disputeCaseId])
   @@index([relatedEntityId])
-
- claude/debug-google-login-404-Ax7wW
 }
 
 // ============================================
 // DISPUTE CASE MODEL
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // Tracks complaints, disputes, and resolution
 // ============================================
 
@@ -2853,36 +2666,6 @@ model DisputeCase {
   @@index([status])
   @@index([ownerUserId])
   @@index([filedDate])
-=======
-// Tracks dispute cases (504 complaints, IEP disputes, etc.)
-// ============================================
-
-model DisputeCase {
-  id               String            @id @default(uuid())
-  caseType         DisputeCaseType
-  status           DisputeCaseStatus @default(OPEN)
-  summary          String            @db.Text
-  resolutionNotes  String?           @db.Text
-
-  // Relations
-  studentId        String
-  planInstanceId   String?
-  createdById      String
-
-  student          Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  planInstance     PlanInstance?     @relation(fields: [planInstanceId], references: [id])
-  createdBy        AppUser           @relation("DisputeCaseCreatedBy", fields: [createdById], references: [id])
-  events           DisputeEvent[]
-
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-
-  @@index([studentId])
-  @@index([planInstanceId])
-  @@index([status])
-  @@index([caseType])
-  @@index([createdAt])
- claude/debug-google-login-404-Ax7wW
 }
 
 // ============================================
@@ -2891,7 +2674,6 @@ model DisputeCase {
 // ============================================
 
 model DisputeEvent {
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
   id               String           @id @default(uuid())
   disputeCaseId    String
   eventType        DisputeEventType
@@ -2905,28 +2687,12 @@ model DisputeEvent {
   disputeCase      DisputeCase      @relation(fields: [disputeCaseId], references: [id], onDelete: Cascade)
   performedBy      AppUser          @relation("DisputeEventPerformedBy", fields: [performedByUserId], references: [id])
 
-  id            String           @id @default(uuid())
-  disputeCaseId String
-  eventType     DisputeEventType
-  description   String           @db.Text
-  eventDate     DateTime         @default(now())
-  metadataJson  Json?            @db.JsonB
-  createdById   String
-
-  // Relations
-  disputeCase   DisputeCase      @relation(fields: [disputeCaseId], references: [id], onDelete: Cascade)
-  createdBy     AppUser          @relation("DisputeEventCreatedBy", fields: [createdById], references: [id])
-
-  createdAt     DateTime         @default(now())
- claude/debug-google-login-404-Ax7wW
-
   @@index([disputeCaseId])
   @@index([eventType])
   @@index([eventDate])
 }
 
 // ============================================
- claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
 // DISPUTE ATTACHMENT MODEL
 // Attachments for dispute cases
 // ============================================
@@ -3006,82 +2772,4 @@ model AuditLog {
   @@index([actorUserId, timestamp])
   @@index([studentId, timestamp])
   @@index([entityType, entityId])
-
-// AUDIT LOG MODEL
-// Immutable audit trail for FERPA/HIPAA compliance
-// ============================================
-
-model AuditLog {
-  id            String          @id @default(uuid())
-  timestamp     DateTime        @default(now())
-  actionType    AuditActionType
-  entityType    AuditEntityType
-  entityId      String
-  studentId     String?
-  planId        String?
-  planVersionId String?
-  metadataJson  Json?           @db.JsonB
-  ipAddress     String?
-  userAgent     String?         @db.Text
-  actorUserId   String
-
-  // Relations
-  actor         AppUser         @relation("AuditLogActor", fields: [actorUserId], references: [id])
-
-  @@index([timestamp])
-  @@index([actionType])
-  @@index([entityType])
-  @@index([studentId])
-  @@index([planId])
-  @@index([actorUserId])
-}
-
-// ============================================
-// SCHEDULED SERVICE PLAN MODEL
-// Tracks expected service delivery schedules
-// ============================================
-
-model ScheduledServicePlan {
-  id               String                 @id @default(uuid())
-  planInstanceId   String                 @unique
-  status           ScheduledServiceStatus @default(ACTIVE)
-  createdById      String
-  updatedById      String?
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
-
-  // Relations
-  planInstance     PlanInstance           @relation(fields: [planInstanceId], references: [id], onDelete: Cascade)
-  createdBy        AppUser                @relation("ScheduledServicePlanCreatedBy", fields: [createdById], references: [id])
-  updatedBy        AppUser?               @relation("ScheduledServicePlanUpdatedBy", fields: [updatedById], references: [id])
-  items            ScheduledServiceItem[]
-
-  @@index([planInstanceId])
-  @@index([status])
-}
-
-// ============================================
-// SCHEDULED SERVICE ITEM MODEL
-// Individual service items within a scheduled service plan
-// ============================================
-
-model ScheduledServiceItem {
-  id                     String               @id @default(uuid())
-  scheduledPlanId        String
-  serviceType            ServiceType
-  expectedMinutesPerWeek Int
-  startDate              DateTime
-  endDate                DateTime?
-  providerRole           String?
-  location               String?
-  notes                  String?              @db.Text
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
-
-  // Relations
-  scheduledPlan          ScheduledServicePlan @relation(fields: [scheduledPlanId], references: [id], onDelete: Cascade)
-
-  @@index([scheduledPlanId])
-  @@index([serviceType])
- claude/debug-google-login-404-Ax7wW
 }
