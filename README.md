@@ -314,7 +314,7 @@ The application is deployed to Vercel with separate projects for API and Web:
 **vercel.json** (apps/api):
 ```json
 {
-  "installCommand": "npm install && prisma generate && prisma migrate deploy && npx tsx prisma/seed-if-empty.ts",
+  "installCommand": "npm install && npx prisma generate",
   "builds": [{
     "config": {
       "includeFiles": [

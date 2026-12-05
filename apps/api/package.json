@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "prisma generate && prisma migrate deploy && npx tsx prisma/seed-if-empty.ts",
-    "postinstall": "prisma generate && prisma migrate deploy && npx tsx prisma/seed-if-empty.ts || true",
+    "build": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed-if-empty": "tsx prisma/seed-if-empty.ts",
+    "postinstall": "prisma generate",
     "prepare": "",
     "start": "node dist/index.js",
     "lint": "eslint src --ext .ts",

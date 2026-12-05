@@ -1,0 +1,34 @@
+name: Migrate production database
+
+# Migrations and seeding no longer run during Vercel installs (which also run
+# for previews). Run them here, against production only.
+# Requires repository secret PRODUCTION_DATABASE_URL.
+
+on:
+  push:
+    branches: [claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH]
+    paths:
+      - 'apps/api/prisma/**'
+  workflow_dispatch:
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx prisma generate
+      - run: npm run db:migrate:deploy
+      - run: npm run db:seed-if-empty
