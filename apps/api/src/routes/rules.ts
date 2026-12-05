@@ -133,7 +133,11 @@ router.get('/context', requireAuth, async (req: Request, res: Response) => {
     const student = await prisma.student.findUnique({
       where: { id: studentId },
       include: {
+ claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
         school: true,
+
+        jurisdiction: true,
+ claude/debug-google-login-404-Ax7wW
       },
     });
 
@@ -141,9 +145,10 @@ router.get('/context', requireAuth, async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Student not found' });
     }
 
-    // Build precedence search order
+    // Build precedence search order using jurisdiction
     const precedenceSearched: { scopeType: string; scopeId: string }[] = [];
 
+ claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
     if (student.school) {
       precedenceSearched.push({ scopeType: 'SCHOOL', scopeId: student.school.id });
  main
@@ -157,6 +162,15 @@ router.get('/context', requireAuth, async (req: Request, res: Response) => {
       if (student.school.stateCode) {
         precedenceSearched.push({ scopeType: 'STATE', scopeId: student.school.stateCode });
  claude/teacher-portal-phase-1-01Dcu65ySUMPc4JCB8bK4XNH
+
+    if (student.jurisdiction) {
+      // Use jurisdiction data for scope resolution
+      if (student.jurisdiction.districtCode) {
+        precedenceSearched.push({ scopeType: 'DISTRICT', scopeId: student.jurisdiction.id });
+      }
+      if (student.jurisdiction.stateCode) {
+        precedenceSearched.push({ scopeType: 'STATE', scopeId: student.jurisdiction.stateCode });
+ claude/debug-google-login-404-Ax7wW
       }
     }
 
