@@ -779,3 +779,4 @@ return [{
 | 1.2 | 2024-12 | Rules setup wizard, Looker integration |
 | 1.3 | 2024-12 | Review scheduling, Compliance tasks, In-app alerts |
 | 1.4 | 2024-12 | Dispute cases, Audit log system |
+| 1.5 | 2026-02 | Separated Meeting Prep Builder and Worker Service to advocate repo |

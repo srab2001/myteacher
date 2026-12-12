@@ -13,7 +13,11 @@ import { z } from 'zod';
 import { prisma } from '../lib/db.js';
 import { requireAuth, requireOnboarded } from '../middleware/auth.js';
 import { requireStudentAccess } from '../middleware/permissions.js';
-import { AssessmentType } from '../../prisma/generated/client/index.js';
+<<<<<<< HEAD
+import { AssessmentType } from '@prisma/client';
+=======
+import { AssessmentType } from '../types/prisma-enums.js';
+>>>>>>> origin/claude/review-app-document-joGfR
 
 const router = Router();
 
@@ -292,11 +296,7 @@ router.post(
           dateOfTeamReview: data.dateOfTeamReview ? new Date(data.dateOfTeamReview) : null,
           assessmentType: (data.assessmentType === "OTHER" ? "INITIAL" : data.assessmentType) as unknown as AssessmentType,
           assessmentTypeOther: data.assessmentTypeOther,
-          evaluator: data.evaluator,
-          summary: data.summary || "",
-          recommendations: data.recommendations || "",
-          attachmentUrl: data.attachmentUrl || "",
-
+          examinerName: data.evaluator,
         },
       });
 
@@ -378,12 +378,8 @@ router.put(
           dateOfTeamReview: data.dateOfTeamReview ? new Date(data.dateOfTeamReview) : undefined,
           assessmentType: data.assessmentType ? ((data.assessmentType === "OTHER" ? "INITIAL" : data.assessmentType) as unknown as AssessmentType) : undefined,
           assessmentTypeOther: data.assessmentTypeOther,
-          evaluator: data.evaluator,
-          summary: data.summary || "",
-          recommendations: data.recommendations || "",
-          attachmentUrl: data.attachmentUrl || "",
+          examinerName: data.evaluator,
           planInstanceId: data.planInstanceId,
-
         },
       });
 
